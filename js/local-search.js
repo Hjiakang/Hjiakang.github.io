@@ -2,6 +2,16 @@
 
 (function() {
   // Modified from [hexo-generator-search](https://github.com/wzpan/hexo-generator-search)
+  function escapeHTML(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
+
+  function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
   function localSearchFunc(path, searchSelector, resultSelector) {
     'use strict';
     // 0x00. environment initialization
@@ -85,7 +95,7 @@
             }
             // 0x05. show search results
             if (isMatch) {
-              resultHTML += '<a href=\'' + data_url + '\' class=\'list-group-item list-group-item-action font-weight-bolder search-list-title\'>' + orig_data_title + '</a>';
+              resultHTML += '<a href=\'' + escapeHTML(data_url) + '\' class=\'list-group-item list-group-item-action font-weight-bolder search-list-title\'>' + escapeHTML(orig_data_title) + '</a>';
               var content = orig_data_content;
               if (first_occur >= 0) {
                 // cut out 100 characters
@@ -107,9 +117,10 @@
                 var match_content = content.substring(start, end);
 
                 // highlight all keywords
+                match_content = escapeHTML(match_content);
                 keywords.forEach(function(keyword) {
-                  var regS = new RegExp(keyword, 'gi');
-                  match_content = match_content.replace(regS, '<span class="search-word">' + keyword + '</span>');
+                  var regS = new RegExp(escapeRegExp(keyword), 'gi');
+                  match_content = match_content.replace(regS, '<span class="search-word">' + escapeHTML(keyword) + '</span>');
                 });
 
                 resultHTML += '<p class=\'search-list-content\'>' + match_content + '...</p>';
