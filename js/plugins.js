@@ -1,11 +1,5 @@
 /* global Fluid, CONFIG */
 
-HTMLElement.prototype.wrap = function(wrapper) {
-  this.parentNode.insertBefore(wrapper, this);
-  this.parentNode.removeChild(this);
-  wrapper.appendChild(this);
-};
-
 Fluid.plugins = {
 
   typing: function(text) {
@@ -159,6 +153,78 @@ Fluid.plugins = {
           }, 2000);
         });
       }
+    });
+  },
+
+  initAnchorJS: function() {
+    Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+      window.anchors.options = {
+        placement: CONFIG.anchorjs.placement,
+        visible  : CONFIG.anchorjs.visible
+      };
+      if (CONFIG.anchorjs.icon) {
+        window.anchors.options.icon = CONFIG.anchorjs.icon;
+      }
+      var selector = Fluid.utils.buildAnchorSelectors();
+      if (CONFIG.anchorjs.placement === 'left') {
+        window.anchors.options.class = 'anchorjs-link-left';
+      }
+      window.anchors.add(selector);
+
+      Fluid.events.registerRefreshCallback(function() {
+        if ('anchors' in window) {
+          anchors.removeAll();
+          var selector = Fluid.utils.buildAnchorSelectors();
+          if (CONFIG.anchorjs.placement === 'left') {
+            anchors.options.class = 'anchorjs-link-left';
+          }
+          anchors.add(selector);
+        }
+      });
+    });
+  },
+
+  initTocbot: function() {
+    Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+      var toc = jQuery('#toc');
+      if (toc.length === 0 || !window.tocbot) { return; }
+      var boardCtn = jQuery('#board-ctn');
+      var boardTop = boardCtn.offset().top;
+
+      window.tocbot.init(Object.assign({
+        tocSelector     : '#toc-body',
+        contentSelector : '.markdown-body',
+        linkClass       : 'tocbot-link',
+        activeLinkClass : 'tocbot-active-link',
+        listClass       : 'tocbot-list',
+        isCollapsedClass: 'tocbot-is-collapsed',
+        collapsibleClass: 'tocbot-is-collapsible',
+        scrollSmooth    : true,
+        includeTitleTags: true,
+        headingsOffset  : -boardTop,
+      }, CONFIG.toc));
+      if (toc.find('.toc-list-item').length > 0) {
+        toc.css('visibility', 'visible');
+      }
+
+      Fluid.events.registerRefreshCallback(function() {
+        if ('tocbot' in window) {
+          tocbot.refresh();
+          var toc = jQuery('#toc');
+          if (toc.length === 0 || !tocbot) {
+            return;
+          }
+          if (toc.find('.toc-list-item').length > 0) {
+            toc.css('visibility', 'visible');
+          }
+        }
+      });
+    });
+  },
+
+  initFancyBox: function() {
+    Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+      Fluid.plugins.fancyBox();
     });
   }
 };
