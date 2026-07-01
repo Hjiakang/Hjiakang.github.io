@@ -25,6 +25,11 @@
       // 0x01. load xml file
       url     : path,
       dataType: 'xml',
+      error   : function(xhr, status, error) {
+        // eslint-disable-next-line no-console
+        console.error('Failed to load search data from "' + path + '":', status, error);
+        $result.html('<div class="m-auto text-center text-danger">Failed to load search data</div>');
+      },
       success : function(xmlResponse) {
         // 0x02. parse xml file
         var dataList = jQuery('entry', xmlResponse).map(function() {

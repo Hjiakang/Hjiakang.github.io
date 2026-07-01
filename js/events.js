@@ -122,7 +122,9 @@ Fluid.events = {
     var bg = document.getElementById('banner');
     if (bg) {
       var src = bg.style.backgroundImage;
-      var url = src.match(/\((.*?)\)/)[1].replace(/(['"])/g, '');
+      var match = src.match(/\((.*?)\)/);
+      if (!match) { return; }
+      var url = match[1].replace(/(['"])/g, '');
       var img = new Image();
       img.onload = function() {
         window.NProgress && window.NProgress.inc(0.2);
