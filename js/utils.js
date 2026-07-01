@@ -117,6 +117,9 @@ Fluid.utils = {
     s.setAttribute('type', 'text/javascript');
     s.setAttribute('charset', 'UTF-8');
     s.async = false;
+    s.onerror = function() {
+      console.error('Failed to load script: ' + url);
+    };
     if (typeof onload === 'function') {
       if (window.attachEvent) {
         s.onreadystatechange = function() {
@@ -140,6 +143,9 @@ Fluid.utils = {
     l.setAttribute('rel', 'stylesheet');
     l.setAttribute('type', 'text/css');
     l.setAttribute('href', url);
+    l.onerror = function() {
+      console.error('Failed to load stylesheet: ' + url);
+    };
     var e = document.getElementsByTagName('link')[0]
     || document.getElementsByTagName('head')[0]
     || document.head || document.documentElement;

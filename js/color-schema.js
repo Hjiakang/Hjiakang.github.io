@@ -15,19 +15,24 @@
   function setLS(k, v) {
     try {
       localStorage.setItem(k, v);
-    } catch (e) {}
+    } catch (e) {
+      console.warn('Failed to set localStorage key "' + k + '":', e);
+    }
   }
 
   function removeLS(k) {
     try {
       localStorage.removeItem(k);
-    } catch (e) {}
+    } catch (e) {
+      console.warn('Failed to remove localStorage key "' + k + '":', e);
+    }
   }
 
   function getLS(k) {
     try {
       return localStorage.getItem(k);
     } catch (e) {
+      console.warn('Failed to get localStorage key "' + k + '":', e);
       return null;
     }
   }

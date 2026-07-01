@@ -17,10 +17,7 @@
           } else {
             Counter('post', '/classes/Counter', { target, time: 0 })
               .then(resp => resp.json())
-              .then((record, error) => {
-                if (error) {
-                  throw error;
-                }
+              .then((record) => {
                 resolve(record);
               }).catch(error => {
                 console.error('Failed to create: ', error);
@@ -40,11 +37,12 @@
       Counter('post', '/batch', {
         'requests': incrArr
       }).then((res) => {
-        res = res.json();
-        if (res.error) {
-          throw res.error;
+        return res.json();
+      }).then((data) => {
+        if (data.error) {
+          throw data.error;
         }
-        resolve(res);
+        resolve(data);
       }).catch((error) => {
         console.error('Failed to save visitor count: ', error);
         reject(error);
@@ -145,6 +143,8 @@
     if (enableIncr) {
       Promise.all(getterArr).then(() => {
         incrArr.length > 0 && increment(Counter, incrArr);
+      }).catch((error) => {
+        console.error('LeanCloud Counter: Failed to collect counts:', error);
       });
     }
   }
@@ -187,6 +187,8 @@
         if (data.api_server) {
           fetchData('https://' + data.api_server);
         }
+      }).catch((error) => {
+        console.error('LeanCloud Counter: Failed to fetch API server route:', error);
       });
   }
 })(window, document);
