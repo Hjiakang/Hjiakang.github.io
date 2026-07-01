@@ -2,6 +2,14 @@
 
 window.requestAnimationFrame = window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame;
 
+if (!HTMLElement.prototype.wrap) {
+  HTMLElement.prototype.wrap = function(wrapper) {
+    this.parentNode.insertBefore(wrapper, this);
+    this.parentNode.removeChild(this);
+    wrapper.appendChild(this);
+  };
+}
+
 Fluid.utils = {
 
   listenScroll: function(callback) {
@@ -34,11 +42,15 @@ Fluid.utils = {
       || (top <= 0 && top >= -(height * offsetFactor) - rect.height);
   },
 
-  waitElementVisible: function(selectorOrElement, callback, offsetFactor) {
+  isBotOrNonBrowser: function() {
     var runningOnBrowser = typeof window !== 'undefined';
     var isBot = (runningOnBrowser && !('onscroll' in window))
       || (typeof navigator !== 'undefined' && /(gle|ing|ro|msn)bot|crawl|spider|yand|duckgo/i.test(navigator.userAgent));
-    if (!runningOnBrowser || isBot) {
+    return !runningOnBrowser || isBot;
+  },
+
+  waitElementVisible: function(selectorOrElement, callback, offsetFactor) {
+    if (Fluid.utils.isBotOrNonBrowser()) {
       return;
     }
 
@@ -80,10 +92,7 @@ Fluid.utils = {
   },
 
   waitElementLoaded: function(selector, callback) {
-    var runningOnBrowser = typeof window !== 'undefined';
-    var isBot = (runningOnBrowser && !('onscroll' in window))
-      || (typeof navigator !== 'undefined' && /(gle|ing|ro|msn)bot|crawl|spider|yand|duckgo/i.test(navigator.userAgent));
-    if (!runningOnBrowser || isBot) {
+    if (Fluid.utils.isBotOrNonBrowser()) {
       return;
     }
 
@@ -186,6 +195,15 @@ Fluid.utils = {
       }
     };
     setTimeout(next, interval);
+  },
+
+  buildAnchorSelectors: function() {
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    return res.join(', ');
   },
 
 };
